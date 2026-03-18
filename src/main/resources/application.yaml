@@ -1,0 +1,49 @@
+#server:
+#  port: 8081
+#
+#spring:
+#  datasource:
+#    url: jdbc:postgresql://localhost:5432/orderdb
+#    username: postgres
+#    password: root
+#
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
+#    show-sql: true
+#
+#  kafka:
+#    bootstrap-servers: localhost:9092
+
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orderdb
+#    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/orderdb}
+    username: postgres
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        # Maps the local class to a generic key for the network
+        spring.json.type.mapping: "orderCreated:com.oms.createorderapi.event.OrderCreatedEvent"
+    consumer:
+      group-id: order-group
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        # Tells the consumer how to map the incoming "inventoryResult" key to its local class
+        spring.json.type.mapping: "inventoryResult:com.oms.createorderapi.event.InventoryResultEvent"
+
